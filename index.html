@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BidMitra – Gen AI for Public Procurement</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-black: #1a1a1a;
+            --secondary-black: #2a2a2a;
+            --accent-blue: #007AFF;
+            --text-primary: #ffffff;
+            --text-secondary: #8e8e93;
+            --surface-primary: #000000;
+            --surface-secondary: #1c1c1e;
+            --surface-tertiary: #2c2c2e;
+            --border-color: #38383a;
+            --success-green: #30d158;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--surface-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            transition: background 0.25s ease, color 0.25s ease;
+        }
+
+        body[data-theme="light"] {
+            --surface-primary: #f5f5f7;
+            --surface-secondary: #ffffff;
+            --surface-tertiary: #e5e5ea;
+            --border-color: #d1d1d6;
+            --text-primary: #111827;
+            --text-secondary: #4b5563;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: saturate(180%) blur(20px);
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        body[data-theme="light"] header {
+            background: rgba(250, 250, 252, 0.92);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 0;
+            gap: 16px;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 400;
+            font-size: 14px;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-cta {
+            background: var(--accent-blue);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .nav-cta:hover {
+            background: #0056b3;
+            transform: translateY(-1px);
+        }
+
+        .theme-toggle {
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .theme-toggle:hover {
+            background: var(--surface-secondary);
+            color: var(--text-primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 120px 0 80px;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--surface-secondary);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            opacity: 0;
+            animation: fadeInUp 0.6s ease forwards 0.2s;
+        }
+
+        .hero-badge .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--success-green);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .hero h1 {
+            font-size: 56px;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+            letter-spacing: -0.04em;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 0.4s;
+        }
+
+        .hero h1 .gradient-text {
+            background: linear-gradient(135deg, var(--accent-blue) 0%, #5856d6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 22px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            font-weight: 400;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 0.6s;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards 0.8s;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 122, 255, 0.3);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-primary);
+            padding: 16px 32px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-secondary);
+            border-color: var(--text-secondary);
+        }
+
+        /* Product Demo */
+        .demo-section {
+            padding: 120px 0;
+            background: var(--surface-primary);
+        }
+
+        .demo-window {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--surface-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .demo-header {
+            background: var(--surface-tertiary);
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .demo-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .demo-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .demo-dot:nth-child(1) { background: #ff5f57; }
+        .demo-dot:nth-child(2) { background: #ffbd2e; }
+        .demo-dot:nth-child(3) { background: #28ca42; }
+
+        .demo-title {
+            margin-left: 16px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .demo-content {
+            padding: 32px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .demo-text h3 {
+            font-size: 28px;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .demo-text p {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+            font-size: 16px;
+        }
+
+        .demo-stats {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+            min-width: 90px;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent-blue);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .demo-visual {
+            background: var(--surface-primary);
+            border-radius: 8px;
+            padding: 24px;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .processing-bar {
+            width: 100%;
+            height: 4px;
+            background: var(--surface-tertiary);
+            border-radius: 2px;
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .processing-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-blue), #5856d6);
+            border-radius: 2px;
+            width: 0%;
+            animation: progress 3s ease-in-out infinite;
+        }
+
+        .processing-items {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .processing-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            opacity: 0.6;
+            animation: fadeInItem 0.5s ease forwards;
+        }
+
+        .processing-item.active {
+            opacity: 1;
+            color: var(--accent-blue);
+        }
+
+        .processing-item .icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--surface-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 8px;
+        }
+
+        .processing-item.active .icon {
+            background: var(--accent-blue);
+            color: white;
+        }
+
+        /* Features / About */
+        .features {
+            padding: 120px 0;
+            background: var(--surface-primary);
+        }
+
+        .features-header {
+            text-align: center;
+            margin-bottom: 80px;
+        }
+
+        .features-title {
+            font-size: 40px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        .features-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 32px;
+        }
+
+        .feature-card {
+            background: var(--surface-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-blue);
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--surface-tertiary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover .feature-icon {
+            background: var(--accent-blue);
+            color: #ffffff;
+            transform: scale(1.06);
+        }
+
+        .feature-card h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        /* Case Study */
+        .case-study {
+            padding: 0 0 120px;
+            background: var(--surface-primary);
+        }
+
+        .case-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .case-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .case-title {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .case-card {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--surface-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 24px;
+        }
+
+        .case-tag {
+            display: inline-block;
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .case-body-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .case-body-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .case-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .case-metric {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .case-metric strong {
+            display: block;
+            font-size: 18px;
+            color: var(--text-primary);
+        }
+
+        .case-side-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .case-side-list {
+            font-size: 14px;
+            color: var(--text-secondary);
+            list-style: disc;
+            padding-left: 18px;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 120px 0 40px;
+            background: var(--surface-primary);
+            text-align: center;
+        }
+
+        .cta-content {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .cta-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+        }
+
+        .cta-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+
+        /* Self-service Proposal */
+        .proposal-section {
+            padding: 40px 0 80px;
+            background: var(--surface-primary);
+        }
+
+        .proposal-card {
+            max-width: 900px;
+            margin: 0 auto;
+            background: var(--surface-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .proposal-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .proposal-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .proposal-points {
+            font-size: 14px;
+            color: var(--text-secondary);
+            list-style: disc;
+            padding-left: 18px;
+        }
+
+        .proposal-side {
+            text-align: right;
+        }
+
+        .proposal-side small {
+            display: block;
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        /* Contact Section */
+        .contact-section {
+            padding: 40px 0 120px;
+            background: var(--surface-primary);
+        }
+
+        .contact-card {
+            max-width: 720px;
+            margin: 0 auto;
+            background: var(--surface-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 24px 24px 20px;
+            text-align: center;
+        }
+
+        .contact-text {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--surface-secondary);
+            border-top: 1px solid var(--border-color);
+            padding: 32px 0;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .footer-logo {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--text-primary);
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes progress {
+            0% { width: 0%; }
+            50% { width: 75%; }
+            100% { width: 100%; }
+        }
+
+        @keyframes fadeInItem {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 0.6;
+                transform: translateX(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .demo-grid {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .case-card,
+            .proposal-card {
+                grid-template-columns: 1fr;
+                text-align: left;
+            }
+
+            .proposal-side {
+                text-align: left;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero h1 {
+                font-size: 38px;
+            }
+
+            .hero-subtitle {
+                font-size: 18px;
+            }
+
+            .hero-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .footer-links {
+                justify-content: center;
+            }
+        }
+
+        /* Scroll reveal */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <header>
+        <nav class="container">
+            <div class="logo">BidMitra</div>
+            <div class="nav-right">
+                <ul class="nav-links">
+                    <li><a href="#features">About</a></li>
+                    <li><a href="#demo">How it works</a></li>
+                    <li><a href="#case-study">Case study</a></li>
+                    <li><a href="#proposal">Self-service proposal</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+                <button class="theme-toggle" id="theme-toggle" type="button">Light theme</button>
+                <a href="#contact" class="nav-cta">Contact us</a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <div class="dot"></div>
+                    Specially designed to solve public procurement problems
+                </div>
+                <h1>
+                    Gen&nbsp;AI for <span class="gradient-text">Public Procurement</span><br>
+                    From tender to evaluation report
+                </h1>
+                <p class="hero-subtitle">
+                    BidMitra is a Pune-based AI solution that reads every page of your tender and bids,
+                    applies your evaluation criteria, and returns answers with clear, page-level evidence.
+                </p>
+                <div class="hero-actions">
+                    <a href="#contact" class="btn-primary">Book a discovery call</a>
+                    <a href="#demo" class="btn-secondary">See how it works</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="demo-section" id="demo">
+        <div class="container">
+            <div class="demo-window fade-in">
+                <div class="demo-header">
+                    <div class="demo-dots">
+                        <div class="demo-dot"></div>
+                        <div class="demo-dot"></div>
+                        <div class="demo-dot"></div>
+                    </div>
+                    <div class="demo-title">BidMitra · Tender STP/03 – Evaluation view</div>
+                </div>
+                <div class="demo-content">
+                    <div class="demo-grid">
+                        <div class="demo-text">
+                            <h3>How BidMitra works</h3>
+                            <p>
+                                Upload the full tender, set your evaluation criteria, then upload all bids – including
+                                joint ventures. BidMitra's AI engine reads every page, gives you qualified / not-qualified
+                                answers, and links each answer to exact evidence pages.
+                            </p>
+                            <div class="demo-stats">
+                                <div class="stat">
+                                    <span class="stat-number">12</span>
+                                    <span class="stat-label">Tenders in pilot</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-number">100%</span>
+                                    <span class="stat-label">Pages read</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-number">70%</span>
+                                    <span class="stat-label">Time saved</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="demo-visual">
+                            <div class="processing-bar">
+                                <div class="processing-progress"></div>
+                            </div>
+                            <div class="processing-items">
+                                <div class="processing-item active">
+                                    <div class="icon">1</div>
+                                    <span>Tender uploaded · Criteria set (turnover, experience, eligibility)</span>
+                                </div>
+                                <div class="processing-item active">
+                                    <div class="icon">2</div>
+                                    <span>All bids and JV partners ingested · Documents indexed</span>
+                                </div>
+                                <div class="processing-item active">
+                                    <div class="icon">3</div>
+                                    <span>AI evaluation running · Qualified / not-qualified computed</span>
+                                </div>
+                                <div class="processing-item">
+                                    <div class="icon">4</div>
+                                    <span>Evidence pages linked to every answer</span>
+                                </div>
+                                <div class="processing-item">
+                                    <div class="icon">5</div>
+                                    <span>Evaluation report formatted for your file and audit</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="container">
+            <div class="features-header">
+                <h2 class="features-title fade-in">About BidMitra</h2>
+                <p class="features-subtitle fade-in">
+                    BidMitra is a Pune-based AI company specialising in supply chain, public procurement,
+                    tender and bidding automation. Built to support departments that handle large, complex
+                    tenders and need transparent, evidence-first evaluation.
+                </p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">1</div>
+                    <h3>Reads every tender and bid</h3>
+                    <p>
+                        Upload tender documents and bids – including scanned PDFs and annexures. BidMitra
+                        automatically ingests and organises every page, so nothing is missed.
+                    </p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">2</div>
+                    <h3>Applies your evaluation criteria</h3>
+                    <p>
+                        Define financial, technical and eligibility criteria once. The AI engine applies the
+                        same rules consistently across all bidders, including joint ventures.
+                    </p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">3</div>
+                    <h3>Answers with evidence</h3>
+                    <p>
+                        For every answer, BidMitra shows the exact page and paragraph used. Use chat and
+                        search to ask questions like "show turnover proof for Bidder 5" and jump straight
+                        to the evidence.
+                    </p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">4</div>
+                    <h3>Chat and search over documents</h3>
+                    <p>
+                        Ask natural-language questions across all tender and bid documents. Get clear
+                        responses you can verify instantly, without scrolling through hundreds of pages.
+                    </p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">5</div>
+                    <h3>Reports in your format</h3>
+                    <p>
+                        Export evaluation sheets and summary reports in your existing template, ready for
+                        committee review, file noting and audit.
+                    </p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon">6</div>
+                    <h3>Built for public procurement</h3>
+                    <p>
+                        Designed around Indian public procurement workflows where transparency,
+                        consistency and traceability are critical for every decision.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="case-study" id="case-study">
+        <div class="container">
+            <div class="case-header fade-in">
+                <div class="case-label">Case study</div>
+                <div class="case-title">Pilot on a multi-crore infrastructure tender</div>
+            </div>
+            <div class="case-card fade-in">
+                <div>
+                    <div class="case-tag">Water resources department · Pilot</div>
+                    <div class="case-body-title">From scattered PDFs to an evidence-first evaluation sheet</div>
+                    <p class="case-body-text">
+                        A state-level department used BidMitra alongside their manual process on a complex tender
+                        with multiple volumes and joint ventures. BidMitra read every page, applied the agreed
+                        criteria and generated an evaluation sheet that could be traced back to exact evidence pages.
+                    </p>
+                    <div class="case-metrics">
+                        <div class="case-metric">
+                            <strong>5×</strong>
+                            Faster shortlisting
+                        </div>
+                        <div class="case-metric">
+                            <strong>0</strong>
+                            Missing documents in final report
+                        </div>
+                        <div class="case-metric">
+                            <strong>100%</strong>
+                            Answers linked to pages
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="case-side-label">What officers liked</div>
+                    <ul class="case-side-list">
+                        <li>One place to ask questions across all tender and bid documents.</li>
+                        <li>Ability to open the exact page for any eligibility answer.</li>
+                        <li>Evaluation sheet exported in their existing format.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content fade-in">
+                <h2 class="cta-title">Start with one live tender</h2>
+                <p class="cta-subtitle">
+                    See BidMitra alongside your existing process – upload one or two ongoing tenders and
+                    compare AI evaluation with your manual evaluation.
+                </p>
+                <div class="hero-actions">
+                    <a href="#contact" class="btn-primary">Talk to us about a pilot</a>
+                    <a href="#proposal" class="btn-secondary">Use self-service proposal</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="proposal-section" id="proposal">
+        <div class="container">
+            <div class="proposal-card fade-in">
+                <div>
+                    <div class="proposal-title">Self-service pilot proposal</div>
+                    <p class="proposal-text">
+                        Prefer to move fast? Use the self-service proposal template to define your pilot in a few lines
+                        and share it internally for approvals.
+                    </p>
+                    <ul class="proposal-points">
+                        <li>Select 1–2 tenders and the key evaluation criteria you want BidMitra to cover.</li>
+                        <li>Define who will review AI answers and how results will be compared.</li>
+                        <li>Outline timeline, access, and data-sharing approach in a simple one-page note.</li>
+                    </ul>
+                </div>
+                <div class="proposal-side">
+                    <a href="mailto:info@bidmitra.ai?subject=Request%20BidMitra%20self-service%20pilot%20template" class="btn-primary">Request template</a>
+                    <small>
+                        Send us a mail and we will reply with a ready-to-edit one-page proposal you can use inside your
+                        department.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="contact-section" id="contact">
+        <div class="container">
+            <div class="contact-card fade-in">
+                <h3>Contact us</h3>
+                <p class="contact-text">
+                    Share your department name and a brief description of your tender or bid evaluation
+                    challenge. We will connect with you to structure a simple, low-friction pilot.
+                </p>
+                <div class="hero-actions" style="justify-content:center;">
+                    <a href="mailto:info@bidmitra.ai" class="btn-primary">Email info@bidmitra.ai</a>
+                    <a href="#demo" class="btn-secondary">See how it works again</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">BidMitra</div>
+                <div class="footer-links">
+                    <a href="#features">About</a>
+                    <a href="#demo">How it works</a>
+                    <a href="#case-study">Case study</a>
+                    <a href="#proposal">Self-service proposal</a>
+                    <a href="#contact">Contact</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Theme toggle
+        const body = document.body;
+        const themeToggle = document.getElementById('theme-toggle');
+
+        function setTheme(theme) {
+            body.setAttribute('data-theme', theme);
+            if (theme === 'light') {
+                themeToggle.textContent = 'Dark theme';
+            } else {
+                themeToggle.textContent = 'Light theme';
+            }
+            try {
+                localStorage.setItem('bidmitraTheme', theme);
+            } catch (e) {}
+        }
+
+        function toggleTheme() {
+            const current = body.getAttribute('data-theme') || 'dark';
+            setTheme(current === 'dark' ? 'light' : 'dark');
+        }
+
+        themeToggle.addEventListener('click', toggleTheme);
+
+        (function initTheme() {
+            let stored = null;
+            try {
+                stored = localStorage.getItem('bidmitraTheme');
+            } catch (e) {}
+            if (stored === 'light' || stored === 'dark') {
+                setTheme(stored);
+            } else {
+                setTheme('dark');
+            }
+        })();
+
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                const href = this.getAttribute('href');
+                if (href === '#') return;
+                if (href.startsWith('mailto:')) return;
+                e.preventDefault();
+                const target = document.querySelector(href);
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer for fade-in animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -10% 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Demo processing animation
+        function animateProcessing() {
+            const items = document.querySelectorAll('.processing-item');
+            let currentIndex = 0;
+
+            function activateNext() {
+                if (currentIndex < items.length) {
+                    items[currentIndex].classList.add('active');
+                    currentIndex++;
+                    setTimeout(activateNext, 800);
+                } else {
+                    setTimeout(() => {
+                        items.forEach(item => item.classList.remove('active'));
+                        currentIndex = 0;
+                        setTimeout(activateNext, 1000);
+                    }, 2000);
+                }
+            }
+
+            activateNext();
+        }
+
+        const demoSection = document.querySelector('.demo-section');
+        const demoObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateProcessing();
+                    demoObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        if (demoSection) {
+            demoObserver.observe(demoSection);
+        }
+    </script>
+</body>
+</html>
